@@ -25,7 +25,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 </style></head><body>
 <header>Fitness <span>360</span> <small id="ver" style="font-weight:400;font-size:11px;color:var(--mute)"></small></header>
 <nav id="tabs"><button data-t="today" class="on">Today</button><button data-t="profile">Profile &amp; goals</button><button data-t="meals">Meal plan</button><button data-t="workouts">Workouts</button><button data-t="weight">Weight</button></nav>
-<div id="scanOv" class="hide" style="position:fixed;inset:0;z-index:50;background:#000;color:#fff;padding:12px;overflow:auto"><video id="scanVid" playsinline muted style="width:100%;max-height:55vh;background:#111"></video><p id="scanSt" style="margin:8px 0">Point the camera at the barcode</p><div class="row"><label style="color:#fff">Or type the barcode number<input id="scanTxt" inputmode="numeric"></label></div><button class="b" id="scanGo">Look up</button> <button class="g" id="scanX">Cancel</button></div>
+<div id="scanOv" class="hide" style="position:fixed;inset:0;z-index:50;background:#000;color:#fff;padding:12px;overflow:auto"><div style="position:relative;width:100%;background:#111"><video id="scanVid" playsinline muted autoplay style="width:100%;max-height:60vh;object-fit:cover;display:block"></video><div style="position:absolute;left:10%;right:10%;top:30%;bottom:30%;border:3px solid #3fbf85;border-radius:10px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);pointer-events:none"></div><div style="position:absolute;left:10%;right:10%;top:50%;height:2px;background:rgba(255,80,80,.8);pointer-events:none"></div></div><canvas id="scanCv" class="hide"></canvas><p id="scanSt" style="margin:8px 0">Point the camera at the barcode</p><button class="g hide" id="scanTorch">Flashlight</button><div class="row"><label style="color:#fff">Or type the barcode number<input id="scanTxt" inputmode="numeric"></label></div><button class="b" id="scanGo">Look up</button> <button class="g" id="scanX">Cancel</button></div>
 <main>
 <section id="today">
   <div class="card"><div style="display:flex;justify-content:space-between;align-items:center">
@@ -58,7 +58,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
   <button class="b" id="saveP">Save profile</button>
 </section>
 <section id="meals" class="hide"><div class="card"><button class="g" id="toRecipes">Browse all recipes / add your own</button></div><div class="card"><h2>7-day meal plan</h2><p class="mute">3 meals a day, portions scaled to your calorie target.</p>
-<div class="row"><label>Weekly grocery budget ($, optional)<input id="budget" type="number"></label><label>Spending level<select id="tier"><option value="cheap">Cheap</option><option value="medium" selected>Medium</option><option value="premium">Premium</option></select></label><label>Variety<select id="variety"><option value="2">Batch cook (2 recipes per meal)</option><option value="3">Some variety (3)</option><option value="5">Most variety (5)</option></select></label><label>Zip code (for local prices)<input id="zip" inputmode="numeric" maxlength="5"></label></div><p class="mute" id="zipnote"></p><details style="margin-bottom:10px"><summary class="mute" style="cursor:pointer">How I like to eat</summary><div id="mpref" style="margin-top:8px"></div></details><details style="margin-bottom:10px"><summary class="mute" style="cursor:pointer">Foods I don't like (<span id="dlc">0</span>)</summary><div class="chips" id="dislike" style="margin-top:8px"></div></details><button class="b" id="gen">Generate new plan</button><p class="mute" id="genwarn"></p></div>
+<div class="row"><label>Weekly grocery budget ($, optional)<input id="budget" type="number"></label><label>Spending level<select id="tier"><option value="cheap">Cheap</option><option value="medium" selected>Medium</option><option value="premium">Premium</option></select></label><label>Variety<select id="variety"><option value="2">Batch cook (2 recipes per meal)</option><option value="3">Some variety (3)</option><option value="5">Most variety (5)</option></select></label><label>Zip code (for local prices)<input id="zip" inputmode="numeric" maxlength="5"></label></div><p class="mute" id="zipnote"></p><details style="margin-bottom:10px"><summary class="mute" style="cursor:pointer">How I like to eat</summary><div id="mpref" style="margin-top:8px"></div></details><details style="margin-bottom:10px"><summary class="mute" style="cursor:pointer">Foods I don't like (<span id="dlc">0</span>)</summary><div id="dislike" style="margin-top:8px"><div class="row"><label>Type a food you don't like<input id="disIn" placeholder="e.g. cottage cheese"></label></div><button class="g" id="disAdd">Add</button> <button class="g" id="disEdit">Edit</button><div id="disList" style="margin-top:8px"></div></div></details><button class="b" id="gen">Generate new plan</button><p class="mute" id="genwarn"></p></div>
 <div id="plan"></div><div class="card" id="groc"></div></section>
 <section id="recipes" class="hide"><div class="card"><button class="g" id="recBack">&larr; Back to meal plan</button> <button class="b" id="myNew">Add my own recipe</button>
 <div id="myForm" class="hide" style="margin-top:12px"><div class="row"><label>Recipe name<input id="myName"></label><label>Meal<select id="myMeal"><option value="Breakfast">Breakfast</option><option value="Lunch">Lunch</option><option value="Dinner">Dinner</option><option value="Snack">Snack</option></select></label><label>Makes (servings)<input id="mySrv" type="number" value="1" min="1" step="0.5"></label></div>
@@ -143,7 +143,7 @@ pita:["Whole wheat pita",[275,9,2.2,56,1.2,1.5,536],340,"6 ct pack",2.5],orzo:["
 mango:["Frozen mango chunks",[60,0.8,1.6,15,0.4,13,1],454,"16 oz bag",3.5],cocoa:["Unsweetened cocoa powder",[228,20,33,58,14,2,21],226,"8 oz tin",5],carrots:["Carrots",[41,0.9,2.8,10,0.2,4.7,69],454,"1 lb bag",1.3],
 gbeans:["Green beans",[31,1.8,2.7,7,0.2,3.3,6],454,"1 lb bag",2.5],whitebeans:["White beans, canned",[91,6,5,16,0.4,0.3,230],250,"15 oz can",1.2],beef:["Lean ground beef 93%",[152,21,0,0,7,0,66],454,"lb",6.5],peas:["Green peas, frozen",[81,5.4,5.7,14,0.4,5.7,5],340,"12 oz bag",1.8],tofu:["Firm tofu",[144,17,2.3,2.8,8.7,0.6,14],397,"14 oz block",2.2],sirloin:["Sirloin steak",[160,24,0,0,6.5,0,56],454,"lb",11],shrimp:["Shrimp, peeled",[85,20,0,0,0.5,0,119],454,"lb",9],veg:["Frozen mixed vegetables",[65,3,4,13,0.5,3,47],340,"12 oz bag",1.8]};
 // name, meal, {ingredient: grams per serving}, steps
-let DIS=S("dislike")||[];const okR=i=>!Object.keys(R[i][2]).some(n=>DIS.includes(n));
+let DIS=S("dislike")||[];let TXT=S("dislike_txt")||DIS.map(k=>I[k]&&I[k][0].toLowerCase()).filter(Boolean);const okR=i=>!Object.keys(R[i][2]).some(n=>DIS.includes(n))&&!TXT.some(w=>R[i][0].toLowerCase().includes(w));
 const R=[["Berry protein oats","b",{oats:50,yogurt:170,berries:100,chia:12},"Cook oats with water (or soak overnight). Stir in yogurt, top with berries and chia."],
 ["Veggie egg scramble & toast","b",{eggs:150,spinach:40,pepper:75,bread:56,oil:5},"Sauté pepper in oil 3 min, add spinach until wilted, add beaten eggs and scramble. Serve with toast."],
 ["Greek yogurt parfait","b",{yogurt:250,berries:120,almonds:20,chia:10},"Layer yogurt, thawed berries, chopped almonds and chia."],
@@ -255,9 +255,14 @@ function renderPlan(){const pl=S("plan");if(!pl){$("plan").innerHTML='<p class="
 function renderRecipes(){$("recs").innerHTML=R.map((x,i)=>{const v=mac(x[2]);return `<div class="card" id="rec${i}"><h2>${x[0]} <span class="mute">· ${ML[x[1]]}${NYT.includes(x[0])?" · ★ inspired by a top NYT Cooking dish":""}</span></h2>
  <p class="mute">Per serving: ${MK.map((k,j)=>`${M[k][0]} ${r(v[j])}${M[k][1]=="kcal"?"":M[k][1]}`).join(" · ")}</p>
  <ul>${Object.keys(x[2]).map(n=>`<li>${I[n][0]}: ${x[2][n]} g${PANTRY.includes(n)?' <span class="mute">(pantry)</span>':""}</li>`).join("")}</ul><p>${x[3]}</p><p class="mute">Pantry (not on grocery list): ${x[4]||SEAS[x[0]]||"salt, pepper and spices to taste"}</p>${x[5]?`<p class="mute">Inspired by: <a href="${x[5]}" target="_blank" rel="noopener">source</a></p>`:""}</div>`}).join("")}
-$("dislike").innerHTML=Object.keys(I).sort((a,b)=>I[a][0].localeCompare(I[b][0])).map(k=>`<label><input type="checkbox" value="${k}" ${DIS.includes(k)?"checked":""}>${I[k][0]}</label>`).join("");$("dlc").textContent=DIS.length;
-$("dislike").onchange=()=>{DIS=[...$("dislike").querySelectorAll("input:checked")].map(x=>x.value);W("dislike",DIS);$("dlc").textContent=DIS.length};
-$("mpref").innerHTML=["b","l","d"].map(c=>`<div class="row"><label>${ML[c]} size<select data-pf="${c}" data-x="0"><option value="light">Lighter</option><option value="normal">Normal</option><option value="heavy">Heavier</option></select></label><label>${ML[c]} flavor<select data-pf="${c}" data-x="1"><option value="any">Any</option><option value="savory">Savory</option><option value="sweet">Sweeter</option></select></label></div>`).join("");
+let disEditing=false;
+function disSave(){DIS=Object.keys(I).filter(k=>TXT.some(w=>I[k][0].toLowerCase().includes(w)||k.toLowerCase()==w));W("dislike_txt",TXT);W("dislike",DIS);$("dlc").textContent=TXT.length}
+function disDraw(){$("disList").innerHTML=TXT.length?TXT.map((w,i)=>`<span style="display:inline-block;margin:0 8px 6px 0;padding:3px 10px;border:1px solid var(--line);border-radius:14px">${esc(w)}${disEditing?` <button class="g" data-dx="${i}" title="Add back">&times;</button>`:""}</span>`).join("")+(disEditing?'<p class="mute">Tap &times; on a food to add it back to your recipes, then press Generate new plan.</p>':""):'<p class="mute">Nothing listed yet.</p>';$("disEdit").textContent=disEditing?"Done":"Edit";$("dlc").textContent=TXT.length}
+$("disAdd").onclick=()=>{const w=$("disIn").value.trim().toLowerCase();if(w&&!TXT.includes(w)){TXT.push(w);disSave()}$("disIn").value="";disDraw()};
+$("disIn").onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();$("disAdd").click()}};
+$("disEdit").onclick=()=>{disEditing=!disEditing;disDraw()};
+$("disList").onclick=e=>{const i=e.target.dataset.dx;if(i!==undefined){TXT.splice(+i,1);disSave();disDraw()}};
+disSave();disDraw();$("mpref").innerHTML=["b","l","d"].map(c=>`<div class="row"><label>${ML[c]} size<select data-pf="${c}" data-x="0"><option value="light">Lighter</option><option value="normal">Normal</option><option value="heavy">Heavier</option></select></label><label>${ML[c]} flavor<select data-pf="${c}" data-x="1"><option value="any">Any</option><option value="savory">Savory</option><option value="sweet">Sweeter</option></select></label></div>`).join("");
 document.querySelectorAll("[data-pf]").forEach(s=>s.value=PF[s.dataset.pf][s.dataset.x]);$("mpref").onchange=e=>{const s=e.target;if(!s.dataset.pf)return;PF[s.dataset.pf][s.dataset.x]=s.value;W("mealpref",PF)};
 $("gen").onclick=genPlan;$("budget").value=S("budget")||"";$("zip").value=S("zip")||"";$("variety").value=S("variety")||"2";$("tier").value=S("tier")||"medium";$("tier").onchange=()=>{W("tier",$("tier").value);genPlan()};$("variety").onchange=()=>{W("variety",$("variety").value);genPlan()};$("zip").oninput=renderPlan;$("budget").oninput=renderPlan;
 $("plan").onclick=e=>{const a=e.target;if(a.dataset.rec){e.preventDefault();show("recipes");$("rec"+a.dataset.rec).scrollIntoView()}
@@ -383,12 +388,12 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 {const _s=show;show=function(t){_s(t);if(t=="stats")f360Chart();if(t=="weight")f360List();window.scrollTo(0,0)};
 $("bwview").onclick=()=>show("stats");
 $("wsetup").insertAdjacentHTML("beforebegin",'<div class="card"><button class="g" id="toProg">Progress &amp; weight chart</button></div>');$("toProg").onclick=()=>show("stats");
-$("ver").textContent="v1.6 · updated 2026-12-23a"}
+$("ver").textContent="v1.6 · updated 2026-12-24"}
 /*WEIGHT_END*//*SCAN_START*/
 (function(){
 let reader=null,busy=false;
 const msg=s=>{$("scanMsg").textContent=s||""};
-function stop(){try{reader&&reader.reset()}catch(e){}reader=null;const v=$("scanVid");if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}$("scanOv").classList.add("hide")}
+function stop(){stopCam();$("scanOv").classList.add("hide")}
 const num=v=>{v=parseFloat(v);return isFinite(v)?v:null};
 function map(p,code){const n=p.nutriments||{},q=num(p.serving_quantity);
  const g=(k)=>{const s=num(n[k+"_serving"]);if(s!=null)return[s,1];const h=num(n[k+"_100g"]);return h==null?null:[h,q?q/100:1]};
@@ -410,14 +415,29 @@ async function lookup(code){code=(code||"").replace(/\D/g,"");if(code.length<6){
   catch(e){stop();return fill(null,"Couldn't look up "+code+" (offline?). Enter it by hand below.")}}
  stop();const o=map(p,code);
  fill(o,o.missing?"Found it, but "+o.missing+" nutrition value(s) were missing (shown as 0). Check them, then tap Save & add.":"Found: check the amounts, set Servings, then tap Save & add.")}
-async function start(){$("scanOv").classList.remove("hide");$("scanSt").textContent="Starting camera...";busy=false;
- try{await new Promise((ok,no)=>{if(window.ZXing)return ok();const s=document.createElement("script");s.src="zxing.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-  const Z=window.ZXing,h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E]);h.set(Z.DecodeHintType.TRY_HARDER,true);
-  reader=new Z.BrowserMultiFormatReader(h);
-  await reader.decodeFromConstraints({video:{facingMode:{ideal:"environment"}}},$("scanVid"),(res)=>{if(res&&!busy){busy=true;$("scanSt").textContent="Found "+res.getText()+", looking up...";lookup(res.getText())}});
-  $("scanSt").textContent="Point the camera at the barcode"}
- catch(e){$("scanSt").textContent="Camera not available ("+(e&&e.name||"error")+"). Type the barcode number instead."}}
-$("scanBtn").onclick=start;$("scanX").onclick=stop;$("scanGo").onclick=()=>lookup($("scanTxt").value);
+let stream=null,timer=null,torchOn=false,tries=0;
+function decodeCanvas(cv){const Z=window.ZXing;if(!Z)return null;
+ try{const h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.CODE_128]);h.set(Z.DecodeHintType.TRY_HARDER,true);
+  const rd=new Z.MultiFormatReader();rd.setHints(h);const bm=new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv)));return rd.decode(bm).getText()}catch(e){return null}}
+window.f360Decode=decodeCanvas;
+function loop(){const v=$("scanVid");if(!stream||!v.videoWidth){timer=setTimeout(loop,200);return}
+ // decode only the marked box (centre of the picture): faster and more reliable than the whole frame
+ const vw=v.videoWidth,vh=v.videoHeight,sw=Math.round(vw*0.8),sh=Math.round(vh*0.4),sx=Math.round((vw-sw)/2),sy=Math.round((vh-sh)/2);
+ const cv=$("scanCv"),sc=Math.min(1,1400/sw);cv.width=Math.round(sw*sc);cv.height=Math.round(sh*sc);
+ cv.getContext("2d",{willReadFrequently:true}).drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
+ let code=decodeCanvas(cv);
+ if(!code){tries++;if(tries%8==0)$("scanSt").textContent="Scanning... hold steady, about 6 inches away, barcode flat in the box"}
+ if(code&&!busy){busy=true;if(navigator.vibrate)navigator.vibrate(60);$("scanSt").textContent="Found "+code+", looking up...";lookup(code);return}
+ timer=setTimeout(loop,120)}
+async function start(){$("scanOv").classList.remove("hide");$("scanSt").textContent="Starting camera...";busy=false;tries=0;
+ try{await new Promise((ok,no)=>{if(window.ZXing)return ok();const s=document.createElement("script");s.src="zxing.min.js";s.onload=ok;s.onerror=()=>no(new Error("ZXingMissing"));document.head.appendChild(s)});
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("NoCamera");
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}});
+  const tr=stream.getVideoTracks()[0];try{const caps=tr.getCapabilities?tr.getCapabilities():{};const adv=[];if(caps.focusMode&&caps.focusMode.includes("continuous"))adv.push({focusMode:"continuous"});if(adv.length)await tr.applyConstraints({advanced:adv});$("scanTorch").classList.toggle("hide",!caps.torch)}catch(e){}
+  const v=$("scanVid");v.srcObject=stream;await v.play();$("scanSt").textContent="Place the barcode inside the box";loop()}
+ catch(e){stopCam();$("scanSt").textContent="Camera not available ("+(e&&(e.name||e.message)||"error")+"). If Android asked for camera permission, choose Allow. Or type the barcode number below."}}
+function stopCam(){clearTimeout(timer);timer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=$("scanVid");if(v.srcObject)v.srcObject=null}
+$("scanTorch").onclick=async()=>{try{torchOn=!torchOn;await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:torchOn}]})}catch(e){}};$("scanBtn").onclick=start;$("scanX").onclick=stop;$("scanGo").onclick=()=>lookup($("scanTxt").value);
 window.f360Lookup=lookup;
 })();
 /*SCAN_END*//*MYREC_START*/
