@@ -169,5 +169,144 @@
 "Simmer the quinoa in water until fluffy, then let it cool slightly. Rub the chicken with cocoa, cumin and salt, sear it in hot oil 5-6 minutes per side until cooked through, then drizzle in honey and lemon juice to glaze. Toss the quinoa with the spinach, thawed mango and almonds, and serve it under the chicken with a spoonful of yogurt.",
 "water, cumin, salt, black pepper",
 ""
+],
+[
+"Sukuma Wiki with Tofu",
+"d",
+{
+"oil": 10,
+"onion": 100,
+"kale": 200,
+"tofu": 200
+},
+"Warm the oil in a pan over medium heat and soften the chopped onion for about 5 to 7 minutes. Crumble in the tofu and lightly brown it, then add the shredded kale and stir to combine. Cover and cook on low for about 5 minutes until the kale wilts, then season with salt and serve.",
+"salt",
+"https://tasteoftheplace.com/sukuma-wiki/"
+],
+[
+"Provencal omelette cake",
+"l",
+{
+"eggs": 250,
+"zucchini": 150,
+"pepper": 100,
+"onion": 30,
+"feta": 30,
+"oil": 5
+},
+"Whisk the eggs with salt and pepper, then split them between two bowls. Stir softened courgette and onion into one bowl, and diced red pepper into the other. Cook thin omelettes one at a time in a lightly oiled non-stick pan, then stack them and layer them in a lined tin with crumbled feta between the layers. Chill, invert onto a plate, and serve in wedges.",
+"garlic, red chilli, chives, basil, rocket, parmesan, salt, black pepper",
+"https://www.bbcgoodfood.com/recipes/6428/provenal-omelette-cake"
+],
+[
+"Matar Tofu",
+"d",
+{
+"tofu": 250,
+"tomato": 250,
+"peas": 75,
+"oil": 5
+},
+"Pan-fry the tofu cubes in the oil over high heat until golden at the edges, then drain them. In the same pan, fry the ginger and chilli with the spices for a minute, add the mashed tomatoes and simmer for about 5 minutes until fragrant. Stir in the peas and tofu for 2 minutes, finish with garam masala and fresh coriander.",
+"ginger, cumin, turmeric, ground coriander, green chilli, garam masala, fresh coriander leaves, salt",
+"https://www.bbcgoodfood.com/recipes/matar-paneer"
+],
+[
+"Lentil and Pea Soup with Bread",
+"l",
+{
+"lentils": 90,
+"peas": 100,
+"onion": 80,
+"carrots": 80,
+"bread": 60
+},
+"Simmer rinsed lentils in plenty of water with the chopped onion, carrot and celery until very soft, about 25-35 minutes. Blend until smooth, then stir in the frozen peas and heat through for a minute. Ham has no allowed key, so it is dropped and lentils stand in for split peas; serve hot with the bread on the side.",
+"bay leaves, celery, water, salt, black pepper",
+"https://www.bbcgoodfood.com/recipes/1022639/split-pea-and-green-pea-smoked-ham-soup"
+],
+[
+"Sweet Potato Turkey Hash",
+"b",
+{
+"sweetpot": 200,
+"turkey": 100,
+"eggs": 100,
+"oil": 5,
+"honey": 5
+},
+"Dice the sweet potato small and soak it in water to keep it from browning, then drain. Heat the oil in a skillet over medium-high, add the potato with salt, pepper and allspice, and cook about 10 minutes until browned. Crumble in the turkey and cook until done, then lower the heat, add the garlic and honey, and toss to glaze. Top with sunny-side-up eggs and parsley.",
+"garlic, parsley, salt, pepper, allspice",
+"http://www.vodkaandbiscuits.com/2014/03/06/bangin-breakfast-potatoes/"
+],
+[
+"Savory Edamame & Egg Oat Porridge",
+"b",
+{
+"oats": 40,
+"eggs": 100,
+"edamame": 60,
+"spinach": 30,
+"cheddar": 15,
+"oil": 5,
+"tomato": 80
+},
+"Simmer the oats in water with a pinch of salt and garlic powder for 4-5 minutes, stirring often, until thick. Whisk in the eggs and keep stirring for 1-2 minutes until silky, then fold in the edamame and spinach until the spinach wilts. Spoon into a bowl and top with diced tomato, cheddar, a drizzle of olive oil, and red pepper flakes.",
+"water, salt, garlic powder, red pepper flakes, black pepper",
+""
+],
+[
+"Turkey & Black Bean Breakfast Tacos",
+"b",
+{
+"turkey": 90,
+"eggs": 100,
+"beans": 50,
+"tortilla": 45,
+"pepper": 60,
+"onion": 20,
+"spinach": 30,
+"avocado": 25,
+"salsa": 30,
+"cheddar": 10,
+"oil": 2
+},
+"Warm the oil and cook the diced onion and pepper for 3 minutes, then add the turkey with the spices and cook until no longer pink. Stir in the drained black beans and spinach until the spinach wilts, push everything to one side, and scramble the beaten eggs until just set. Warm the tortilla, fill it with the mixture, and top with salsa, sliced avocado, and cheddar.",
+"cumin, chili powder, smoked paprika, garlic powder, salt, black pepper",
+""
+],
+[
+"Honey-Pineapple Pork with Roasted Sweet Potato",
+"l",
+{
+"pork": 180,
+"sweetpot": 200,
+"pineapple": 100,
+"honey": 15,
+"oil": 5,
+"pepper": 100,
+"onion": 50,
+"lemon": 15
+},
+"Preheat the oven to 220°C (425°F) and toss the sweet potato cubes, pepper strips and onion wedges with half the oil on a tray for 10 minutes. Rub the pork with the remaining oil, paprika, salt and black pepper, nestle it among the vegetables and roast 18-22 minutes until it reaches 63°C inside. Meanwhile, simmer the pineapple chunks with the honey and lemon juice for 5 minutes until syrupy, brush it over the sliced pork and serve with the vegetables.",
+"salt, black pepper, smoked paprika",
+""
+],
+[
+"Honey-mango chicken with brown rice",
+"d",
+{
+"chicken": 120,
+"rice": 60,
+"mango": 100,
+"honey": 15,
+"carrots": 100,
+"broccoli": 80,
+"oil": 5,
+"lemon": 10
+},
+"Cook the brown rice according to the package directions. Season the chicken with salt, pepper and garlic powder, then sear it in the oil for about 5 minutes per side. Add the diced mango, honey, lemon juice and a splash of water, simmer until the chicken reaches 74 C and the sauce is glossy, and serve over the rice with the steamed carrots and broccoli.",
+"salt, black pepper, garlic powder, water",
+""
 ]
 ]
