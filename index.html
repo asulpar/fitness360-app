@@ -60,10 +60,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <section id="meals" class="hide"><div class="card"><button class="g" id="toRecipes">Browse all recipes / add your own</button></div><div class="card"><h2>7-day meal plan</h2><p class="mute">Portions are scaled to your calorie target.</p>
 <p class="mute" style="margin:0 0 6px">Spending level</p><div class="seg" id="tierseg"><button data-t="cheap">Cheap</button><button data-t="medium">Medium</button><button data-t="premium">Expensive</button></div><select id="tier" class="hide"><option value="cheap">Cheap</option><option value="medium" selected>Medium</option><option value="premium">Expensive</option></select>
 <div class="row" style="margin-top:10px"><label>Zip code (for local prices)<input id="zip" inputmode="numeric" maxlength="5"></label><label>Weekly budget ($, optional)<input id="budget" type="number"></label></div>
-<h3 style="margin:14px 0 6px">How many meals this week?</h3>
-<div class="mrow"><label>Number of meals<select id="ntot"></select></label><label>Cook each recipe for up to<select id="nrep"></select></label></div>
-<details style="margin-top:10px"><summary class="mute" style="cursor:pointer">Choose the kinds of meals (optional)</summary><p class="mute" style="margin:8px 0 4px">Leave these at 0 and the app picks a balanced mix, built so a full day of three meals fits your calories, protein and fiber.</p><div class="mrow3" id="mtype"></div></details>
-<p class="mute" id="mleft"></p><p class="mute" id="zipnote"></p><details style="margin-bottom:10px"><summary class="mute" style="cursor:pointer">How I like to eat</summary><div id="mpref" style="margin-top:8px"></div></details><details style="margin-bottom:10px"><summary class="mute" style="cursor:pointer">Foods I don't like (<span id="dlc">0</span>)</summary><div id="dislike" style="margin-top:8px"><div class="row"><label>Type a food you don't like<input id="disIn" placeholder="e.g. cottage cheese"></label></div><button class="g" id="disAdd">Add</button> <button class="g" id="disEdit">Edit</button><div id="disList" style="margin-top:8px"></div></div></details><button class="b" id="gen">Generate new plan</button><p class="mute" id="genwarn"></p></div>
+<h3 style="margin:14px 0 6px">Recipes to cook this week</h3>
+<div class="mrow"><label>Number of recipes<select id="nrec"></select></label><div class="tally"><span class="mute">Total meals this week</span><br><b id="tally" style="font-size:22px">0</b></div></div>
+<p class="mute" style="margin:12px 0 4px">For each recipe, how many times will you eat it, and which flavor and meal do you want?</p><div id="ntimes"></div>
+<p class="mute" id="mleft"></p><p class="mute" id="zipnote"></p><div id="mpref" class="hide"></div><details style="margin-bottom:10px"><summary class="mute" style="cursor:pointer">Foods I don't like (<span id="dlc">0</span>)</summary><div id="dislike" style="margin-top:8px"><div class="row"><label>Type a food you don't like<input id="disIn" placeholder="e.g. cottage cheese"></label></div><button class="g" id="disAdd">Add</button> <button class="g" id="disEdit">Edit</button><div id="disList" style="margin-top:8px"></div></div></details><button class="b" id="gen">Generate new plan</button><p class="mute" id="genwarn"></p></div>
 <div id="plan"></div><div class="card" id="groc"></div></section>
 <section id="recipes" class="hide"><div class="card"><button class="g" id="recBack">&larr; Back to meal plan</button> <button class="b" id="myNew">Add my own recipe</button>
 <div id="myForm" class="hide" style="margin-top:12px"><div class="row"><label>Recipe name<input id="myName"></label><label>Meal<select id="myMeal"><option value="Breakfast">Breakfast</option><option value="Lunch">Lunch</option><option value="Dinner">Dinner</option><option value="Snack">Snack</option></select></label><label>Makes (servings)<input id="mySrv" type="number" value="1" min="1" step="0.5"></label></div>
@@ -223,24 +223,43 @@ const PANTRY=["oil"],SEAS={"Berry protein oats":"cinnamon, vanilla, pinch of sal
 "Sheet-pan salmon & sweet potato":"garlic, smoked paprika, lemon, dill, salt, pepper","Turkey pasta marinara":"Italian seasoning, garlic, chili flakes, black pepper","Chicken veggie stir-fry":"soy sauce, garlic, ginger, sesame oil, rice vinegar","Turkey black bean chili":"chili powder, cumin, smoked paprika, garlic, oregano, salt","Chicken fajita plate":"chili powder, cumin, paprika, garlic, lime juice, salt",
 "Honey-garlic chicken & sweet potato":"garlic, soy sauce, black pepper, salt","Teriyaki salmon & pineapple rice":"soy sauce, ginger, garlic, rice vinegar, sesame seeds","PB banana protein wrap":"cinnamon, pinch of salt","Sirloin steak & sweet potato":"salt, coarse black pepper, garlic, rosemary or thyme","Garlic shrimp quinoa bowl":"garlic, lemon juice, paprika, red pepper flakes, salt, pepper","Pineapple chicken rice bowl":"soy sauce, ginger, garlic, lime juice, chili flakes"};let PF=S("mealpref")||{b:["normal","any"],l:["normal","any"],d:["normal","any"]};const SZ={light:0.75,normal:1,heavy:1.35};;
 const mac=(ing,k=1)=>{const v=[0,0,0,0,0,0,0];for(const n in ing)I[n][1].forEach((x,i)=>v[i]+=x*ing[n]/100*k);return v};
-let MM=S("mmeals");if(!MM){const mp=S("mplan"),om=S("mealcnt");MM=mp?{b:Math.min(7,mp.b*mp.s),l:Math.min(7,mp.l*mp.s),d:Math.min(7,mp.d*mp.s),rep:Math.max(1,Math.min(4,mp.s))}:om?Object.assign({b:7,l:7,d:7,rep:2},om):{b:0,l:0,d:0,rep:2,t:15}}if(MM.t==null)MM.t=MM.b+MM.l+MM.d;
-const effMM=()=>{const e={b:MM.b,l:MM.l,d:MM.d};let L=MM.t-(e.b+e.l+e.d);while(L>0){const c=["b","l","d"].reduce((x,y)=>e[y]<e[x]?y:x,"b");e[c]++;L--}return e};
+let MM=S("mmeals2");if(!MM){const o=S("mmeals");if(o){const t0=o.t==null?(o.b||0)+(o.l||0)+(o.d||0):o.t,nr=Math.max(1,Math.min(7,Math.ceil(t0/Math.max(1,o.rep||2)))),tm=Array.from({length:nr},(_,k)=>Math.max(1,Math.min(7,Math.floor(t0/nr)+(k<t0%nr?1:0))));MM={nr,tm,fl:"any"}}else MM={nr:4,tm:[4,4,4,4],fl:"any"}}
+MM.tm=(MM.tm||[]).slice(0,7);while(MM.tm.length<MM.nr)MM.tm.push(MM.tm[MM.tm.length-1]||2);
+MM.fx=(MM.fx||[]).slice(0,7);while(MM.fx.length<7)MM.fx.push(MM.fl||"any");
+MM.mx=(MM.mx||[]).slice(0,7);while(MM.mx.length<7)MM.mx.push("any");
+const MMtot=()=>MM.tm.slice(0,MM.nr).reduce((a,b)=>a+b,0);
 const MK=Object.keys(M),ML={b:"Breakfast",l:"Lunch",d:"Dinner"};
-function genPlan(){const miss=[],t=calc(P).t,pick=c=>{const fl=PF[c][1],fm=i=>fl=="any"||(fl=="sweet")==isSw(i);let a=R.map((x,i)=>i).filter(i=>R[i][1]==c&&okR(i)&&fm(i));
- if(!a.length)a=R.map((x,i)=>i).filter(i=>okR(i)&&fm(i)&&(R[i][1]=="b")==(c=="b"));if(!a.length)a=R.map((x,i)=>i).filter(i=>R[i][1]==c&&okR(i));if(!a.length){miss.push(ML[c]);a=R.map((x,i)=>i).filter(i=>R[i][1]==c)}for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
- const bud=+$("budget").value||0,one=()=>{const o={b:pick("b"),l:pick("l"),d:pick("d")};["l","d"].forEach(c=>o[c]=[...o[c].filter(isMeat),...o[c].filter(i=>!isMeat(i))]);const rep=Math.max(1,MM.rep),eff=effMM(),wt=["b","l","d"].reduce((a,c)=>a+SZ[PF[c][0]],0),days=Array.from({length:7},()=>({meals:[],ty:[],ks:[]})),seqs={};
- ["b","l","d"].forEach(c=>{const n=eff[c];if(!n||!o[c].length)return;const k=Math.max(1,Math.min(Math.ceil(n/rep),o[c].length));seqs[c]=Array.from({length:n},(_,q)=>o[c][Math.floor(q*k/n)])});
- const L=[];for(let q=0;;q++){let any=false;["b","l","d"].forEach((c,ci)=>{if(seqs[c]&&q<seqs[c].length){L.push([ci,seqs[c][q]]);any=true}});if(!any)break}
- const N=L.length;L.forEach(([ci,i],p)=>{const d=days[Math.floor(p*7/N)],c="bld"[ci];d.meals.push(i);d.ty.push(ci);d.ks.push(Math.min(2.5,Math.max(0.5,t.cal*SZ[PF[c][0]]/wt/mac(R[i][2])[0])))});
- days.forEach(d=>{const ord=d.ty.map((_,j)=>j).sort((a,b)=>d.ty[a]-d.ty[b]);d.meals=ord.map(j=>d.meals[j]);d.ks=ord.map(j=>d.ks[j]);d.ty=ord.map(j=>d.ty[j])});
- const kfor=(i,c)=>Math.min(2.5,Math.max(0.5,t.cal*SZ[PF[c][0]]/wt/mac(R[i][2])[0]));
- days.forEach(d=>{if(!d.meals.length||d.meals.some(isMeat))return;const used=[...new Set(days.flatMap(x=>x.meals))];for(const ci of [2,1,0]){const j=d.ty.indexOf(ci);if(j<0)continue;const c="bld"[ci],cand=used.find(i=>R[i][1]==c&&isMeat(i))??o[c].find(isMeat);if(cand!=null){d.meals[j]=cand;d.ks[j]=kfor(cand,c);break}}});
- return days};
+function genPlan(){const t=calc(P).t,N=MMtot(),notes=[];
+ let base=R.map((x,i)=>i).filter(okR);
+ if(base.length<MM.nr){base=R.map((x,i)=>i);notes.push("Your food dislikes ruled out too many recipes, so the list is ignored for now.")}
+ const fm=(i,f,m)=>(f=="any"||(f=="sweet")==isSw(i))&&(!m||m=="any"||R[i][1]==m);
+ const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const rr=l=>{const g={};l.forEach(i=>(g[i]=g[i]||[]).push(i));const q=Object.values(g).sort((a,b)=>b.length-a.length),o=[];while(q.some(x=>x.length))q.forEach(x=>{if(x.length)o.push(x.shift())});return o};
+ const bud=+$("budget").value||0,one=()=>{const a=shuf(base),nr=Math.min(MM.nr,a.length),D=Math.min(7,N),ch=[],short=[],used=new Set();let ms=0;
+  for(let k=0;k<nr;k++){const f=MM.fx[k]||"any",m=MM.mx[k]||"any";let c=a.filter(i=>!used.has(i)&&fm(i,f,m));if(!c.length){short.push(k);c=a.filter(i=>!used.has(i))}
+   const i=ms<D?(c.find(isMeat)??c[0]):(c.find(x=>!isMeat(x))??c[0]);used.add(i);ch.push(i);if(isMeat(i))ms+=MM.tm[k]}
+  const L=[];ch.forEach((i,k)=>{for(let q=0;q<MM.tm[k];q++)L.push(i)});
+  const days=Array.from({length:7},()=>({meals:[],ty:[],ks:[]})),M2=N?Array.from({length:N},(_,p)=>Math.floor(p*7/N)):[],res=Array(N).fill(null);
+  const meat=rr(L.filter(isMeat)),oth=L.filter(i=>!isMeat(i));
+  M2.forEach((dd,p)=>{if((p==0||M2[p-1]!=dd)&&meat.length)res[p]=meat.shift()});
+  const rest=rr([...meat,...oth]);for(let p=0;p<N;p++)if(res[p]==null)res[p]=rest.shift();
+  res.forEach((i,p)=>{days[M2[p]].meals.push(i)});
+  const mc=d=>d.meals.filter(isMeat).length,dup=d=>d.meals.findIndex((x,j)=>d.meals.indexOf(x)!=j);
+  for(let it=0;it<300;it++){const a=days.find(d=>dup(d)>=0);if(!a)break;const ja=dup(a),x=a.meals[ja];let done=false;
+   outer:for(const b of shuf(days)){if(b===a)continue;for(let jb=0;jb<b.meals.length;jb++){const y=b.meals[jb];if(y===x||a.meals.includes(y)||b.meals.includes(x))continue;
+    const ma=mc(a)-(isMeat(x)?1:0)+(isMeat(y)?1:0),mb=mc(b)-(isMeat(y)?1:0)+(isMeat(x)?1:0);if((mc(a)>0&&ma<1)||(mc(b)>0&&mb<1))continue;
+    a.meals[ja]=y;b.meals[jb]=x;done=true;break outer}}
+   if(!done)break}
+  days.forEach(d=>{const n=Math.max(3,d.meals.length);d.meals.forEach(i=>{d.ty.push(Math.max(0,"bld".indexOf(R[i][1])));d.ks.push(Math.min(2.5,Math.max(0.5,t.cal/n/mac(R[i][2])[0])))});const o=d.ty.map((_,j)=>j).sort((a,b)=>d.ty[a]-d.ty[b]);for(const f of["meals","ks","ty"])d[f]=o.map(j=>d[f][j])});
+  days.short=short;return days};
  const tier=$("tier").value,cs=Array.from({length:tier=="medium"&&!bud?1:250},()=>{const d=one();return[d,planCost(d).cost]});
  let pool=bud?cs.filter(x=>x[1]<=bud):cs;if(!pool.length)pool=[cs.reduce((a,b)=>b[1]<a[1]?b:a)];pool.sort((a,b)=>a[1]-b[1]);
  const best=(tier=="cheap"?pool[0]:tier=="premium"?pool[pool.length-1]:pool[Math.floor(pool.length/2)])[0];
- $("genwarn").textContent=miss.length?`Every ${[...new Set(miss)].join(" and ").toLowerCase()} recipe uses a food you don't like, so those meals ignore your list for now.`:"";
- mv=null;W("plan",{days:best,made:Date.now()});renderPlan()}
+ const noMeat=best.filter(d=>d.meals.length&&!d.meals.some(isMeat)).length,tot=d=>d.meals.reduce((a,i,j)=>a+mac(R[i][2],d.ks[j])[0],0),off=best.filter(d=>d.meals.length&&(tot(d)>t.cal*1.1||(d.meals.length>=3&&tot(d)<t.cal*0.9))).length;
+ if(best.short&&best.short.length)notes.push(best.short.map(k=>{const f=MM.fx[k]||"any",m=MM.mx[k]||"any",nm={b:"breakfast",l:"lunch",d:"dinner"}[m];return "Recipe "+(k+1)+": no "+[f!="any"?f:"",nm||""].filter(Boolean).join(" ")+" recipe is left, so it uses a different one."}).join(" "));
+ if(noMeat)notes.push(noMeat+" day"+(noMeat>1?"s have":" has")+" no meat meal, because there aren't enough meat recipes for this setup.");
+ if(off)notes.push("With "+N+" meals, "+off+" day"+(off>1?"s don't":" doesn't")+" land exactly on your daily macros. The total stays "+N+".");
+ mv=null;W("plan",{days:best,made:Date.now(),note:notes.join(" ")});renderPlan()}
 function zipF(z){z=String(z||"");if(z.length<3)return[1,"US average"];const t=+z.slice(0,3),d=+z[0];
  if(t>=967&&t<=968)return[1.55,"Hawaii"];if(t>=995)return[1.4,"Alaska"];
  const metro=[[100,104,1.22,"New York City area"],[940,951,1.2,"SF Bay Area"],[900,918,1.12,"Los Angeles area"],[20,24,1.1,"Boston area"],[200,205,1.12,"Washington DC area"],[980,981,1.12,"Seattle area"],[606,608,1.06,"Chicago area"]];
@@ -257,9 +276,9 @@ function renderPlan(){const pl=S("plan");if(!pl){$("plan").innerHTML='<p class="
  $("plan").innerHTML=pl.days.map((d,di)=>{const tot=[0,0,0,0,0,0,0];
   const rows=d.meals.map((i,j)=>{if(i==null){const sh=SZ[PF["bld"[j]][0]]/["b","l","d"].reduce((a,c)=>a+SZ[PF[c][0]],0),ok=P.track.map(k=>`${M[k][0]} ~${r(t[k]*sh)}${M[k][1]=="kcal"?"":M[k][1]}`).join(" · ");return `<div>${ML["bld"[j]]}: <b>Open meal</b> <span class="mute">· about ${r(t.cal*sh)} kcal left${ok?" · "+ok:""}</span></div>`}const r_=R[i],v=mac(r_[2],K(d,j));v.forEach((x,j)=>tot[j]+=x);for(const n in r_[2])need[n]=(need[n]||0)+r_[2][n]*K(d,j);
    const sel=mv&&mv[0]==di&&mv[1]==j,mvb=!d.ty?"":sel?` <button class="b" data-mv="${di},${j}">Cancel</button>`:mv?` <button class="b" data-sw="${di},${j}">Swap here</button>`:` <button class="g" data-mv="${di},${j}">Move</button>`;
-   return `<div${sel?' style="background:rgba(61,214,140,.15);border-radius:8px;padding:4px"':""}>${d.ty?"":ML["bld"[j]]+": "}<a href="#" data-rec="${i}">${r_[0]}</a> <span class="mute">1 serving · ${r(v[0])} kcal</span> <button class="g" data-logm="${di},${i},${j}">Log</button>${mvb}</div>`}).join("");
+   return `<div${sel?' style="background:rgba(61,214,140,.15);border-radius:8px;padding:4px"':""}>${d.ty?"":ML["bld"[j]]+": "}<a href="#" data-rec="${i}">${r_[0]}</a> <span class="mute">1 serving · ${["cal",...P.track.filter(k=>k!="cal")].map(k=>{const x=v[MK.indexOf(k)];return k=="cal"?r(x)+" kcal":r(x)+M[k][1]+" "+M[k][0].toLowerCase()}).join(" · ")}</span> <button class="g" data-logm="${di},${i},${j}">Log</button>${mvb}</div>`}).join("");
   return `<div class="card"><h2>${dn[di]}</h2>${rows}${d.ty&&mv&&mv[0]!=di?`<button class="b" data-mh="${di}">Move here</button>`:""}${d.ty?(d.meals.length?`<p class="mute">Planned: ${P.track.map(k=>`${M[k][0]} ${r(tot[MK.indexOf(k)])}`).join(" · ")}</p>`:`<p class="mute">No meals planned. This day is yours to fill.</p>`)+openLine(tot,t):`<p class="mute">${P.track.map(k=>`${M[k][0]} ${r(tot[MK.indexOf(k)])}/${r(t[k])}`).join(" · ")}</p>`}</div>`}).join("");
- const bt={},bn={};pl.days.forEach(d=>d.meals.forEach((i,j)=>{if(i!=null){bt[i]=(bt[i]||0)+K(d,j);bn[i]=(bn[i]||0)+1}}));
+ $("genwarn").textContent=pl.note||"";const bt={},bn={};pl.days.forEach(d=>d.meals.forEach((i,j)=>{if(i!=null){bt[i]=(bt[i]||0)+K(d,j);bn[i]=(bn[i]||0)+1}}));
  $("plan").insertAdjacentHTML("afterbegin",`<div class="card"><h2>Batch cooking this week</h2>${Object.keys(bt).map(i=>`<div>${R[i][0]} <span class="mute">· makes ${bn[i]} serving${bn[i]>1?"s":""}, 1 per meal</span><br><span class="mute">Ingredients for the whole batch, already scaled: ${Object.keys(R[i][2]).map(n=>`${I[n][0]} ${r(R[i][2][n]*bt[i])} g`).join(", ")}</span></div>`).join("")}</div>`);
  if(mv){const md=pl.days[mv[0]];$("plan").insertAdjacentHTML("afterbegin",`<div class="card"><b>Moving ${R[md.meals[mv[1]]][0]}.</b> <span class="mute">Tap "Swap here" on another meal to trade places, or "Move here" on a day. Tap Cancel to stop.</span></div>`)}
  const {cost,items}=planCost(pl.days),zf=zipF($("zip").value);$("zipnote").textContent="Prices: "+zf[1]+(zf[0]!=1?` (about ${zf[0]>1?"+":""}${Math.round((zf[0]-1)*100)}% vs US average)`:"");
@@ -281,14 +300,15 @@ $("disList").onclick=e=>{const i=e.target.dataset.dx;if(i!==undefined){TXT.splic
 disSave();disDraw();$("mpref").innerHTML=["b","l","d"].map(c=>`<div class="row"><label>${ML[c]} size<select data-pf="${c}" data-x="0"><option value="light">Lighter</option><option value="normal">Normal</option><option value="heavy">Heavier</option></select></label><label>${ML[c]} flavor<select data-pf="${c}" data-x="1"><option value="any">Any</option><option value="savory">Savory</option><option value="sweet">Sweeter</option></select></label></div>`).join("");
 document.querySelectorAll("[data-pf]").forEach(s=>s.value=PF[s.dataset.pf][s.dataset.x]);$("mpref").onchange=e=>{const s=e.target;if(!s.dataset.pf)return;PF[s.dataset.pf][s.dataset.x]=s.value;W("mealpref",PF)};
 const optN=(a,b,sel)=>{let o="";for(let n=a;n<=b;n++)o+=`<option value="${n}"${n==sel?" selected":""}>${n}</option>`;return o};
-function drawMix(){const used=MM.b+MM.l+MM.d,left=MM.t-used;
- $("ntot").innerHTML=optN(0,21,MM.t);$("nrep").innerHTML=optN(1,4,MM.rep);
- $("mtype").innerHTML=["b","l","d"].map(c=>`<label>${ML[c]}s<select data-mt="${c}">${optN(0,MM.t-(used-MM[c]),MM[c])}</select></label>`).join("");
- $("mleft").textContent=!MM.t?"Choose how many meals you want this week.":`${MM.t} meal${MM.t==1?"":"s"} spread across your week. `+(used==0?"The app picks a balanced mix that fits your day. ":left>0?`${left} ${left==1?"has":"have"} no type yet, so the app picks. `:"")+"Days without a meal are yours to fill, and nothing extra goes on the grocery list."}
-const saveMix=()=>{W("mmeals",MM);drawMix();genPlan()};
-$("nrep").onchange=()=>{MM.rep=+$("nrep").value;saveMix()};
-$("ntot").onchange=()=>{MM.t=+$("ntot").value;for(const c of["d","l","b"]){const over=MM.b+MM.l+MM.d-MM.t;if(over>0)MM[c]=Math.max(0,MM[c]-over)}saveMix()};
-$("mtype").onchange=e=>{const c=e.target.dataset.mt;if(!c)return;MM[c]=+e.target.value;saveMix()};const drawTier=()=>document.querySelectorAll("#tierseg button").forEach(b=>b.classList.toggle("on",b.dataset.t==$("tier").value));
+function drawMix(){while(MM.tm.length<MM.nr)MM.tm.push(MM.tm[MM.tm.length-1]||2);
+ $("nrec").innerHTML=optN(1,7,MM.nr);
+ $("ntimes").innerHTML=Array.from({length:MM.nr},(_,k)=>`<div style="margin-bottom:12px"><div style="font-weight:600;margin-bottom:2px">Recipe ${k+1}</div><div class="mrow3"><label>Times<select data-tm="${k}">${optN(1,7,MM.tm[k])}</select></label><label>Flavor<select data-fx="${k}">${["any","savory","sweet"].map(f=>`<option value="${f}"${MM.fx[k]==f?" selected":""}>${f[0].toUpperCase()+f.slice(1)}</option>`).join("")}</select></label><label>Meal<select data-mx="${k}">${[["any","Any"],["b","Breakfast"],["l","Lunch"],["d","Dinner"]].map(o=>`<option value="${o[0]}"${MM.mx[k]==o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></label></div></div>`).join("");
+ $("tally").textContent=MMtot();
+ $("mleft").textContent=`${MMtot()} meals this week. The total only changes when you change the recipes or how often you eat them. Days without a meal are yours to fill.`}
+const saveMix=()=>{W("mmeals2",MM);drawMix();genPlan()};
+$("nrec").onchange=()=>{MM.nr=+$("nrec").value;saveMix()};
+$("ntimes").onchange=e=>{const d=e.target.dataset;if(d.tm!=null)MM.tm[+d.tm]=+e.target.value;else if(d.fx!=null)MM.fx[+d.fx]=e.target.value;else if(d.mx!=null)MM.mx[+d.mx]=e.target.value;else return;saveMix()};
+const drawTier=()=>document.querySelectorAll("#tierseg button").forEach(b=>b.classList.toggle("on",b.dataset.t==$("tier").value));
 $("tierseg").onclick=e=>{const t=e.target.dataset.t;if(!t)return;$("tier").value=t;drawTier();$("tier").onchange()};
 drawMix();$("gen").onclick=genPlan;$("budget").value=S("budget")||"";$("zip").value=S("zip")||"";$("tier").value=S("tier")||"medium";$("tier").onchange=()=>{W("tier",$("tier").value);drawTier();genPlan()};drawTier();$("zip").oninput=renderPlan;$("budget").oninput=renderPlan;
 $("plan").onclick=e=>{const a=e.target;
