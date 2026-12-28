@@ -295,10 +295,10 @@ const GRP={"Chest":[["hpush",0],["hpush",1],["hpush",2]],"Back":[["vpull",0],["h
 const PARTS={2:[["Chest","Back","Shoulders","Biceps","Triceps"],["Quads","Hamstrings & glutes","Calves","Core"]],3:[["Chest","Shoulders","Triceps"],["Back","Biceps","Core"],["Quads","Hamstrings & glutes","Calves"]],
 4:[["Chest","Triceps"],["Back","Biceps"],["Quads","Hamstrings & glutes","Calves"],["Shoulders","Core"]],5:[["Chest"],["Back"],["Shoulders","Core"],["Quads","Hamstrings & glutes","Calves"],["Biceps","Triceps"]],
 6:[["Chest","Triceps"],["Back","Biceps"],["Quads","Calves"],["Shoulders","Core"],["Hamstrings & glutes","Calves"],["Biceps","Triceps","Core"]]};
-const DT={"Full body A":["hpush","hpull","squat","vpush","hinge"],"Full body B":["hpush","vpull","lunge","vpush","hinge"],"Full body C":["squat","hpush","vpush","hpull","biceps"],
-"Upper A":["hpush","hpull","vpush","vpull","biceps","triceps"],"Upper B":["hpush","hpull","lateral","vpull","biceps","triceps"],"Lower A":["squat","hinge","lunge","calves","core"],"Lower B":["hinge","hinge","squat","calves","core"],
-"Upper":["hpush","hpull","vpush","vpull","biceps","triceps"],"Lower":["squat","hinge","lunge","calves","core"],"Push":["hpush","hpush","vpush","triceps"],"Pull":["vpull","hpull","biceps","hinge"],"Legs":["squat","lunge","hinge","calves"],
-"Push A":["hpush","hpush","vpush","triceps"],"Push B":["hpush","vpush","lateral","triceps"],"Pull A":["vpull","hpull","hpull","biceps"],"Pull B":["hpull","vpull","biceps","hinge"],"Legs A":["squat","hinge","lunge","calves"],"Legs B":["hinge","squat","calves","core"]};
+const DT={"Full body A":["hpush","hpull","squat","hinge","vpush"],"Full body B":["hpush","vpull","lunge","hinge","lateral"],"Full body C":["hpush","hpull","squat","hinge","vpush"],
+"Upper A":["hpush","hpush","hpull","vpull","vpush","triceps"],"Upper B":["hpush","hpush","hpull","vpull","vpush","lateral"],"Lower A":["squat","hinge","lunge","hinge","calves"],"Lower B":["hinge","squat","lunge","hinge","calves"],
+"Upper":["hpush","hpush","hpull","vpush","vpull","triceps"],"Lower":["squat","hinge","lunge","hinge","calves"],"Push":["hpush","hpush","vpush","lateral"],"Pull":["vpull","hpull","biceps","hinge"],"Legs":["squat","lunge","hinge","calves"],
+"Push A":["hpush","hpush","vpush","triceps"],"Push B":["hpush","hpush","vpush","lateral"],"Pull A":["vpull","hpull","biceps","hinge"],"Pull B":["vpull","hpull","lateral","hinge"],"Legs A":["squat","lunge","hinge","calves"],"Legs B":["squat","lunge","hinge","calves"]};
 const SPL={2:["Full body A","Full body B"],3:["Full body A","Full body B","Full body C"],4:["Upper A","Lower A","Upper B","Lower B"],5:["Upper","Lower","Push","Pull","Legs"],6:["Push A","Pull A","Legs A","Push B","Pull B","Legs B"]};
 const RX={strength:[4,4,6],muscle:[3,8,12],general:[3,10,15]};
 let WS=S("wsetup")||{days:3,goal:"muscle",eq:["bw","dumbbell"]};WS.style=WS.style||"rec";if(!WS.custom||WS.custom.length!=WS.days)WS.custom=PARTS[WS.days].map(a=>[...a]);
