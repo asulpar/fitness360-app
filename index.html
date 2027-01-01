@@ -33,6 +33,8 @@ details.rcp .rb,details.rcp>.rsv{padding-left:14px;padding-right:14px}details.rc
 .rsv{display:flex;align-items:center;gap:10px;padding-top:10px}.rsv b{min-width:20px;text-align:center}
 .plnote{background:rgba(61,214,140,.14);border-radius:8px;padding:8px 10px;font-size:13px}
 .recbar{position:sticky;top:0;z-index:4}
+.rate{display:flex;align-items:center;gap:8px;padding:10px 14px 0;flex-wrap:wrap}.rate .mute{flex:1;min-width:90px}
+.rate button.on{background:rgba(61,214,140,.25);border-color:var(--ok,#3dd68c)}
 </style></head><body>
 <header>Fitness <span>360</span> <small id="ver" style="font-weight:400;font-size:11px;color:var(--mute)"></small></header>
 <nav id="tabs"><button data-t="today" class="on">Today</button><button data-t="profile">Profile &amp; goals</button><button data-t="meals">Meal plan</button><button data-t="workouts">Workouts</button><button data-t="weight">Weight</button></nav>
@@ -76,12 +78,12 @@ details.rcp .rb,details.rcp>.rsv{padding-left:14px;padding-right:14px}details.rc
 <p class="mute" style="margin:12px 0 4px">For each recipe, how many times will you eat it, and which flavor and meal do you want?</p><div id="ntimes"></div>
 <p class="mute" id="mleft"></p><p class="mute" id="zipnote"></p><div id="mpref" class="hide"></div><details style="margin-bottom:10px"><summary class="mute" style="cursor:pointer">Foods I don't like (<span id="dlc">0</span>)</summary><div id="dislike" style="margin-top:8px"><div class="row"><label>Type a food you don't like<input id="disIn" placeholder="e.g. cottage cheese"></label></div><button class="g" id="disAdd">Add</button> <button class="g" id="disEdit">Edit</button><div id="disList" style="margin-top:8px"></div></div></details><button class="b" id="gen">Generate new plan</button><p class="mute" id="genwarn"></p></div>
 <div id="plan"></div><div class="card" id="groc"></div></section>
-<section id="recipes" class="hide"><div class="card recbar"><input id="recQ" type="search" placeholder="Search recipes: name, ingredient, breakfast..." autocomplete="off" style="margin:0"><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span class="mute" id="recCount" style="flex:1"></span><button class="g" id="recAll">Expand all</button><button class="g" id="recNoneBtn">Collapse all</button></div><p class="mute hide" id="recNone" style="margin:8px 0 0">No recipes match that search.</p></div><div class="card"><button class="g" id="recBack">&larr; Back to meal plan</button> <button class="b" id="myNew">Add my own recipe</button>
+<section id="recipes" class="hide"><div class="card recbar"><input id="recQ" type="search" placeholder="Search recipes: name, ingredient, breakfast..." autocomplete="off" style="margin:0"><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span class="mute" id="recCount" style="flex:1"></span><button class="g" id="recAll">Expand all</button><button class="g" id="recNoneBtn">Collapse all</button></div><div style="margin-top:8px"><button class="g" id="recShare">Send my ratings</button> <span class="mute" id="recShareMsg"></span></div><p class="mute hide" id="recNone" style="margin:8px 0 0">No recipes match that search.</p></div><div class="card"><button class="g" id="recBack">&larr; Back to meal plan</button> <button class="b" id="myNew">Add my own recipe</button>
 <div id="myForm" class="hide" style="margin-top:12px"><div class="row"><label>Recipe name<input id="myName"></label><label>Meal<select id="myMeal"><option value="Breakfast">Breakfast</option><option value="Lunch">Lunch</option><option value="Dinner">Dinner</option><option value="Snack">Snack</option></select></label><label>Makes (servings)<input id="mySrv" type="number" value="1" min="1" step="0.5"></label></div>
 <h3 style="margin:12px 0 4px">Ingredients</h3><div class="row"><label>Search foods<input id="myQ" list="foods" placeholder="e.g. chicken breast"></label><label>Servings of it<input id="myQs" type="number" value="1" step="0.25" min="0"></label></div><button class="g" id="myAddIng">Add ingredient</button> <span class="mute" id="myMsg"></span><ul id="myIngs"></ul>
 <label>Directions<textarea id="mySteps" rows="5" style="width:100%" placeholder="Step by step instructions"></textarea></label><button class="b" id="mySave">Save recipe</button> <button class="g" id="myCancel">Cancel</button>
 <p class="mute">Can't find a food? Add it as a Custom food or scan its barcode on the Today tab, then come back. Your recipes stay on this phone only.</p></div></div><div id="myRecs"></div>
-<p class="mute">Flavors inspired by popular, top-rated recipe styles, including top NYT Cooking dishes from 2021 to 2026 (marked ★). All steps are our own wording, adapted to your macros.</p><div id="recs"></div></section>
+<p class="mute">Flavors inspired by popular, top-rated recipe styles, including top NYT Cooking dishes from 2021 to 2026 (marked ★). All steps are our own wording, adapted to your macros.</p><div id="recs"></div><div id="recRem"></div></section>
 <section id="workouts" class="hide"><div class="card" id="wsetup"><h2>Your workout plan</h2><div class="row">
 <label>Days per week<select id="wdays"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
 <label>Split style<select id="wstyle"><option value="rec">Recommended (full body / upper-lower / push-pull-legs)</option><option value="parts">Body-part split</option><option value="custom">Custom: I pick the body parts</option></select></label><label>Goal<select id="wgoal"><option value="strength">Strength</option><option value="muscle">Build muscle</option><option value="general">General fitness</option></select></label></div>
@@ -159,7 +161,7 @@ pita:["Whole wheat pita",[275,9,2.2,56,1.2,1.5,536],340,"6 ct pack",2.5],orzo:["
 mango:["Frozen mango chunks",[60,0.8,1.6,15,0.4,13,1],454,"16 oz bag",3.5],cocoa:["Unsweetened cocoa powder",[228,20,33,58,14,2,21],226,"8 oz tin",5],carrots:["Carrots",[41,0.9,2.8,10,0.2,4.7,69],454,"1 lb bag",1.3],
 gbeans:["Green beans",[31,1.8,2.7,7,0.2,3.3,6],454,"1 lb bag",2.5],whitebeans:["White beans, canned",[91,6,5,16,0.4,0.3,230],250,"15 oz can",1.2],beef:["Lean ground beef 93%",[152,21,0,0,7,0,66],454,"lb",6.5],peas:["Green peas, frozen",[81,5.4,5.7,14,0.4,5.7,5],340,"12 oz bag",1.8],tofu:["Firm tofu",[144,17,2.3,2.8,8.7,0.6,14],397,"14 oz block",2.2],sirloin:["Sirloin steak",[160,24,0,0,6.5,0,56],454,"lb",11],shrimp:["Shrimp, peeled",[85,20,0,0,0.5,0,119],454,"lb",9],veg:["Frozen mixed vegetables",[65,3,4,13,0.5,3,47],340,"12 oz bag",1.8]};
 // name, meal, {ingredient: grams per serving}, steps
-let DIS=S("dislike")||[];let TXT=S("dislike_txt")||DIS.map(k=>I[k]&&I[k][0].toLowerCase()).filter(Boolean);const okR=i=>!Object.keys(R[i][2]).some(n=>DIS.includes(n))&&!TXT.some(w=>R[i][0].toLowerCase().includes(w));
+let DIS=S("dislike")||[];let TXT=S("dislike_txt")||DIS.map(k=>I[k]&&I[k][0].toLowerCase()).filter(Boolean);let RT=S("rate")||{};const okR=i=>RT[R[i][0]]!==-1&&!Object.keys(R[i][2]).some(n=>DIS.includes(n))&&!TXT.some(w=>R[i][0].toLowerCase().includes(w));
 const R=[["Berry protein oats","b",{oats:50,yogurt:170,berries:100,chia:12},"Cook oats with water (or soak overnight). Stir in yogurt, top with berries and chia."],
 ["Veggie egg scramble & toast","b",{eggs:150,spinach:40,pepper:75,bread:56,oil:5},"Sauté pepper in oil 3 min, add spinach until wilted, add beaten eggs and scramble. Serve with toast."],
 ["Greek yogurt parfait","b",{yogurt:250,berries:120,almonds:20,chia:10},"Layer yogurt, thawed berries, chopped almonds and chia."],
@@ -370,14 +372,26 @@ function recParts(x,s){const ings=Object.keys(x[2]).filter(n=>n!="oil"),txt=x[3]
  const steps=txt.split(/(?<=[.!?])\s+(?=[A-Z0-9])/).filter(Boolean).map(t=>`<li>${scaleTxt(t,s)}</li>`).join("");
  return `<h4>Ingredients</h4><ul>${li}</ul><h4>Pantry (not on the grocery list)</h4><ul>${oilLi}${pl}</ul>${kc>=5?`<p class="mute">The seasonings above add about ${Math.round(kc)} kcal that is not in the macros shown.</p>`:`<p class="mute">The seasonings above are too small to change the macros shown.</p>`}<h4>Method</h4><ol>${steps}</ol>${x[5]?`<p class="mute">Inspired by: <a href="${x[5]}" target="_blank" rel="noopener">source</a></p>`:""}`}
 function recBody(x,i){const s=SRV[i]||1,v=mac(x[2]);
- return `<div class="rsv"><span class="mute">Servings</span><button class="g rs" data-i="${i}" data-d="-1">−</button><b>${s}</b><button class="g rs" data-i="${i}" data-d="1">+</button></div>
+ return `<div class="rate"><span class="mute">Rate this recipe</span><button class="g${RT[x[0]]===1?" on":""}" data-rt="1" data-i="${i}">\u{1F44D} Like</button><button class="g" data-rt="-1" data-i="${i}">\u{1F44E} Remove</button></div><div class="rsv"><span class="mute">Servings</span><button class="g rs" data-i="${i}" data-d="-1">−</button><b>${s}</b><button class="g rs" data-i="${i}" data-d="1">+</button></div>
   <p class="mute">Original recipe, per serving: ${MK.map((k,j)=>`${M[k][0]} ${r(v[j])}${M[k][1]=="kcal"?"":M[k][1]}`).join(" · ")}${s>1?`<br>Whole batch (${s}): ${r(v[0]*s)} kcal · protein ${r(v[1]*s)}g`:""}</p>`+recParts(x,s)}
 /* meal plan version: amounts scaled to the planned meals; f = total servings of the original, meals = [{lbl,k}] */
 function planRecipe(i,f,meals){const x=R[i],o=mac(x[2])[0];
  return `<div class="rb"><p class="plnote"><b>Adjusted for your plan.</b> These directions use amounts scaled so each meal matches the calories and macros planned for you. They differ from the original recipe on the Recipes tab, which keeps its own amounts (${r(o)} kcal per serving).</p>
   <h4>Your portions</h4><ul>${meals.map(m=>`<li>${m.lbl}: <b>${r(m.kcal)} kcal</b> <span class="mute">(${fr(m.k)}× the original ${r(o)} kcal)</span></li>`).join("")}</ul>
   <p class="mute">Cook it once. Amounts below are for the whole batch (${meals.length} meal${meals.length>1?"s":""}).</p>`+recParts(x,f)+`</div>`}function recCard(x,i,open){const v=mac(x[2]);return `<details class="rcp" id="rec${i}"${open?" open":""}><summary>${x[0]} <span class="mute">· ${ML[x[1]]}${NYT.includes(x[0])?" · ★ inspired by a top NYT Cooking dish":""}</span><br><span class="mute">${r(v[0])} kcal · ${r(v[1])} g protein · ${r(v[2])} g fiber per serving</span></summary><div class="rb">${recBody(x,i)}</div></details>`}
-function renderRecipes(){$("recs").innerHTML=R.map((x,i)=>recCard(x,i,false)).join("");recFilter()}
+function renderRecipes(){$("recs").innerHTML=R.map((x,i)=>RT[x[0]]===-1?"":recCard(x,i,false)).join("");renderRemoved();recFilter()}
+function renderRemoved(){const ids=R.map((x,i)=>i).filter(i=>RT[R[i][0]]===-1);$("recRem").innerHTML=ids.length?`<details class="rcp"><summary>Removed recipes (${ids.length}) <span class="mute">&middot; tap to bring one back</span></summary><div class="rb">${ids.map(i=>`<p style="display:flex;gap:8px;align-items:center;margin:8px 0"><span style="flex:1">${R[i][0]}</span><button class="g" data-rt="0" data-i="${i}">Bring back</button></p>`).join("")}</div></details>`:""}
+/* Ratings stay on this phone; the button below shares a plain-text list that Adam sends to the chat. */
+function rateRec(i,v){const n=R[i][0];if(v===0||RT[n]===v)delete RT[n];else RT[n]=v;W("rate",RT);if(v===1){const el=$("rec"+i);if(el)el.querySelector('[data-rt="1"]').classList.toggle("on",RT[n]===1)}else renderRecipes()}
+$("recipes").addEventListener("click",e=>{const b=e.target.closest("[data-rt]");if(b)rateRec(+b.dataset.i,+b.dataset.rt)});
+async function shareRatings(){const down=R.map(x=>x[0]).filter(n=>RT[n]===-1),up=R.map(x=>x[0]).filter(n=>RT[n]===1),m=$("recShareMsg");
+if(!down.length&&!up.length){m.textContent="Nothing rated yet.";return}
+const txt="Fitness 360 ratings\nRemoved: "+(down.join("; ")||"none")+"\nLiked: "+(up.join("; ")||"none");
+try{if(navigator.share){await navigator.share({text:txt});m.textContent="Shared.";return}}catch(e){if(e&&e.name=="AbortError")return}
+try{await navigator.clipboard.writeText(txt);m.textContent="Copied. Paste it into the chat.";return}catch(e){}
+const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.remove();m.textContent=ok?"Copied. Paste it into the chat.":txt}
+$("recShare").onclick=shareRatings;
+
 function recFilter(){const q=($("recQ")?$("recQ").value:"").toLowerCase().split(/\s+/).filter(Boolean);let n=0,t=0;document.querySelectorAll("#recs>details,#myRecs>.card").forEach(el=>{t++;const ok=q.every(w=>el.textContent.toLowerCase().includes(w));el.classList.toggle("hide",!ok);if(ok)n++});$("recCount").textContent=q.length?`${n} of ${t} recipes`:`${t} recipes`;$("recNone").classList.toggle("hide",n>0||!q.length)}
 function openRec(i){$("recQ").value="";recFilter();const el=$("rec"+i);if(el){el.open=true;el.scrollIntoView({block:"start"})}}
 $("recQ").oninput=recFilter;
@@ -567,7 +581,7 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 {const _s=show;show=function(t){_s(t);if(t=="stats")f360Chart();if(t=="weight")f360List();window.scrollTo(0,0)};
 $("bwview").onclick=()=>show("stats");
 $("wsetup").insertAdjacentHTML("beforebegin",'<div class="card"><button class="g" id="toProg">Progress &amp; weight chart</button></div>');$("toProg").onclick=()=>show("stats");
-$("ver").textContent="v1.6 · updated 2026-12-30"}
+$("ver").textContent="v1.6 · updated 2027-01-01"}
 /*WEIGHT_END*//*SCAN_START*/
 (function(){
 let reader=null,busy=false;
